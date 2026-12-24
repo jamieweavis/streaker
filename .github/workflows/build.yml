@@ -5,6 +5,8 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  # A trial run: signs and notarizes main as it is, and keeps the dmg as an artifact instead of releasing it.
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -128,10 +130,8 @@ jobs:
 
   package-macos:
     needs: release
-    if: ${{ needs.release.outputs.created == 'true' }}
+    if: ${{ !cancelled() && (github.event_name == 'workflow_dispatch' || needs.release.outputs.created == 'true') }}
     runs-on: macos-latest
-    permissions:
-      contents: write
     steps:
       - name: Checkout
         uses: actions/checkout@v6
@@ -151,16 +151,71 @@ jobs:
           cargo build --release --target aarch64-apple-darwin
           cargo build --release --target x86_64-apple-darwin
 
-      - name: Build dmg
+      # Ad hoc here; the next job signs it, so no build code or dependency runs near the certificate.
+      # The version comes from Cargo.toml because a trial run has no release to take it from.
+      - name: Build app
         run: |
-          scripts/build-dmg.sh "${{ needs.release.outputs.version }}" target/dmg \
+          scripts/build-app.sh "$(cargo pkgid | sed 's/.*[#@]//')" target/macos \
             target/aarch64-apple-darwin/release/Streaker \
             target/x86_64-apple-darwin/release/Streaker
 
+      # Archived because artifacts drop the executable bit.
+      - name: Archive app
+        run: tar -czf Streaker.app.tar.gz -C target/macos Streaker.app
+
+      - name: Hand over app
+        uses: actions/upload-artifact@v7
+        with:
+          name: app
+          path: Streaker.app.tar.gz
+          retention-days: 1
+
+  sign-macos:
+    needs: [release, package-macos]
+    # Without a status check here, a trial run would skip this because it skips `release`.
+    if: ${{ !cancelled() && needs.package-macos.result == 'success' }}
+    runs-on: macos-latest
+    timeout-minutes: 60
+    # Holds the signing secrets, and only lets main use them.
+    environment: release
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Fetch app
+        uses: actions/download-artifact@v8
+        with:
+          name: app
+
+      - name: Unpack app
+        run: mkdir -p target/macos && tar -xzf Streaker.app.tar.gz -C target/macos
+
+      - name: Sign, package and notarize
+        env:
+          APPLE_CERTIFICATE_P12: ${{ secrets.APPLE_CERTIFICATE_P12 }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_API_KEY_P8: ${{ secrets.APPLE_API_KEY_P8 }}
+          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          APPLE_API_ISSUER_ID: ${{ secrets.APPLE_API_ISSUER_ID }}
+        run: scripts/sign-release.sh
+
+      - name: Keep trial dmg
+        if: ${{ github.event_name == 'workflow_dispatch' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: trial-dmg
+          path: target/dmg/*.dmg
+          retention-days: 7
+
       - name: Upload to release
+        if: ${{ needs.release.outputs.created == 'true' }}
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload "${{ needs.release.outputs.tag }}" target/dmg/*.dmg
+        run: gh release upload "${{ needs.release.outputs.tag }}" target/dmg/*.dmg --clobber
 
   package-windows:
     needs: release
@@ -239,7 +294,7 @@ jobs:
           gh release upload "${{ needs.release.outputs.tag }}" "$base.tar.gz" "$base.deb"
 
   publish:
-    needs: [release, package-macos, package-windows, package-linux]
+    needs: [release, sign-macos, package-windows, package-linux]
     runs-on: ubuntu-latest
     permissions:
       contents: write

@@ -85,6 +85,11 @@ cargo install cargo-bundle
 cargo bundle --release   # run from the repo root: .app/.dmg on macOS, .deb on Linux
 ```
 
+### Releasing
+
+Releases are automated with [release-plz](https://release-plz.dev): every push to `main` opens a release PR that bumps the version and updates `CHANGELOG.md` from the Conventional Commits. Merging it tags the release, and CI builds the app for each platform, signs the macOS app with Developer ID, has Apple notarise the `.dmg`, then publishes the release.
+
+To test macOS signing without releasing, run the **build** workflow by hand on `main` (Actions › build › Run workflow). It signs and notarises `main` as it is and keeps the `.dmg` as an artifact for 7 days. Signing is done by [`scripts/sign-release.sh`](scripts/sign-release.sh), with its secrets in the `release` environment.
 
 ## Rust rewrite
 
