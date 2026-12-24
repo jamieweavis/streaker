@@ -40,12 +40,7 @@ Grab the latest build for your platform from the [**releases page**](https://git
 | **Windows** (x64) | `Streaker-<version>-windows-x64-setup.exe` installer, or the portable `Streaker-<version>-windows-x64.exe` |
 | **Linux** (x86_64 / aarch64) | `Streaker-<version>-linux-<arch>.deb`, or the `.tar.gz` binary |
 
-> [!NOTE]
-> The macOS app is ad-hoc signed but not notarised, so Gatekeeper will block it the first time. Right-click Streaker.app and choose **Open**, or run:
->
-> ```sh
-> xattr -dr com.apple.quarantine /Applications/Streaker.app
-> ```
+On macOS, open the `.dmg`, drag Streaker to Applications and open it. Streaker is signed and notarised by Apple, so just click **Open** if macOS asks whether you're sure.
 
 ## Usage
 
