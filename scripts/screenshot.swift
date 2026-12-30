@@ -1,8 +1,8 @@
-// Takes the website screenshot: the posed app (see src/app/screenshot.rs) with plenty of desktop
+// Takes the screenshot: the posed app (see src/app/screenshot.rs) with plenty of desktop
 // around it, and only Streaker's icon in the menu bar whatever else is there. Built and
 // run by scripts/screenshot.sh.
 //
-//   website-screenshot <app pid> <icon left> <icon width> <output.png>
+//   screenshot <app pid> <icon left> <icon width> <output.png>
 import AppKit
 import ScreenCaptureKit
 import UniformTypeIdentifiers
@@ -20,7 +20,7 @@ func fail(_ message: String) -> Never {
 let arguments = CommandLine.arguments
 guard arguments.count == 5, let pid = pid_t(arguments[1]), let iconLeft = Double(arguments[2]),
       let iconWidth = Double(arguments[3])
-else { fail("usage: website-screenshot <app pid> <icon left> <icon width> <output.png>") }
+else { fail("usage: screenshot <app pid> <icon left> <icon width> <output.png>") }
 let output = URL(filePath: arguments[4])
 
 // Capturing needs a connection to the window server, which this makes.

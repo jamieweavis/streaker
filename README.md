@@ -14,7 +14,7 @@ Cross-platform GitHub contribution streak and statistic tracking menu bar applic
 
 [**Download**](#download) · [Features](#features) · [Usage](#usage) · [Development](#development) · [Changelog](CHANGELOG.md)
 
-<img src="docs/screenshot.png" alt="Streaker screenshot" width="600">
+<img src="docs/screenshot.png" alt="Streaker screenshot">
 
 </div>
 
