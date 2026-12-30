@@ -43,7 +43,7 @@ pub enum UserEvent {
     UpdateChecked(anyhow::Result<Option<Release>>),
     /// A screen reader or other assistive technology interacted with a window.
     AccessKit(egui_winit::accesskit_winit::Event),
-    /// The app has settled after launch and can be posed for the README screenshot.
+    /// The app has settled after launch and can be posed for the screenshots.
     #[cfg(feature = "screenshot")]
     ScreenshotSettled,
 }

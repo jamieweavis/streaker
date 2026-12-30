@@ -64,10 +64,10 @@ open: bundle
 logs:
     tail -f "{{ log }}"
 
-# Take the README screenshot (hides other apps while it does)
+# Take the README and website screenshots, or just one (hides other apps while it does)
 [macos]
-screenshot out="docs/screenshot.png":
-    scripts/screenshot.sh "{{ out }}"
+screenshot shot="all" out="docs":
+    scripts/screenshot.sh "{{ shot }}" "{{ out }}"
 
 # Remove build artifacts
 clean:

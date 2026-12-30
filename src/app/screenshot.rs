@@ -1,4 +1,4 @@
-//! Poses the app for the README screenshot, which `scripts/screenshot.sh` then takes: fixed
+//! Poses the app for the screenshots, which `scripts/screenshot.sh` then takes: fixed
 //! preferences and stats, with the preferences window beside the open tray menu.
 
 use std::time::Duration;
@@ -62,8 +62,8 @@ impl App {
     }
 
     /// Moves the preferences window beside the tray icon and opens the tray menu, then prints
-    /// `posed <left> <bottom>`: the window's left and bottom edges in points from the top left
-    /// of the screen, for the script to crop the screenshot around.
+    /// `posed <left> <bottom> <icon left> <icon width>`: the window's left and bottom edges, then
+    /// the tray icon, in points from the top left of the screen, for the script to crop around.
     pub(super) fn pose_for_screenshot(&self) {
         let (Some(tray), Some(window)) = (&self.tray, &self.preferences_window) else {
             log::error!("Nothing to pose: the tray icon or preferences window is missing");
@@ -95,7 +95,12 @@ impl App {
                 afterDelay: 0.2f64
             ]
         };
-        println!("posed {left:.0} {:.0}", WINDOW_TOP + size.height);
+        println!(
+            "posed {left:.0} {:.0} {:.0} {:.0}",
+            WINDOW_TOP + size.height,
+            icon_frame.origin.x,
+            icon_frame.size.width
+        );
     }
 }
 
